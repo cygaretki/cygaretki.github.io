@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>cygaretki.lol</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{
+background:linear-gradient(#eefbff,#ffffff,#f5f0ff);
+color:#1e293b;
+}
+
+.ticker-wrap{
+overflow:hidden;
+background:linear-gradient(90deg,#7c3aed,#06b6d4,#7c3aed);
+color:white;
+padding:14px 0;
+font-weight:700;
+white-space:nowrap;
+}
+.ticker{
+display:inline-block;
+animation:scroll 25s linear infinite;
+}
+.ticker span{margin-right:80px}
+@keyframes scroll{
+from{transform:translateX(0)}
+to{transform:translateX(-50%)}
+}
+
+header{
+text-align:center;
+padding:70px 20px;
+}
+header h1{
+font-size:70px;
+background:linear-gradient(90deg,#06b6d4,#7c3aed);
+-webkit-background-clip:text;
+-webkit-text-fill-color:transparent;
+}
+header p{font-size:20px;color:#475569;margin-top:15px}
+
+.grid{
+max-width:1200px;
+margin:auto;
+padding:50px 20px;
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+gap:30px;
+}
+
+.card{
+background:white;
+border-radius:25px;
+padding:20px;
+box-shadow:0 10px 35px rgba(0,0,0,.08);
+}
+
+.card img{
+width:100%;
+height:260px;
+object-fit:cover;
+border-radius:18px;
+}
+
+.card h2{margin-top:15px}
+.card p{color:#64748b;margin-top:5px}
+.price{font-size:24px;font-weight:800;margin-top:15px}
+
+button{
+margin-top:15px;
+border:none;
+padding:14px 22px;
+border-radius:14px;
+background:linear-gradient(90deg,#06b6d4,#7c3aed);
+color:white;
+font-weight:700;
+cursor:pointer;
+}
+
+.notice{
+max-width:900px;
+margin:40px auto;
+background:#fff3c4;
+padding:20px;
+border-radius:18px;
+text-align:center;
+font-weight:700;
+}
+
+.modal{
+display:none;
+position:fixed;
+inset:0;
+background:rgba(0,0,0,.6);
+backdrop-filter:blur(6px);
+align-items:center;
+justify-content:center;
+padding:20px;
+}
+
+.modal-box{
+background:white;
+max-width:650px;
+width:100%;
+padding:35px;
+border-radius:25px;
+}
+
+input{
+width:100%;
+padding:14px;
+margin-bottom:10px;
+border:none;
+background:#f1f5f9;
+border-radius:12px;
+}
+
+.close{
+background:#111827;
+margin-left:10px;
+}
+
+footer{
+text-align:center;
+padding:40px;
+color:#64748b;
+}
+</style>
+</head>
+
+<body>
+
+<!-- DISCORD WEBHOOK (WSTAW SWÓJ) -->
+<script>
+const DISCORD_WEBHOOK_URL = "TWOJ_WEBHOOK_TUTAJ";
+
+let selectedProduct = "";
+
+function openCheckout(product){
+selectedProduct = product;
+document.getElementById("modal").style.display="flex";
+}
+
+function closeCheckout(){
+document.getElementById("modal").style.display="none";
+}
+
+async function sendOrder(){
+
+const data = {
+product: selectedProduct,
+name: document.getElementById("name").value,
+parcel: document.getElementById("parcel").value,
+phone: document.getElementById("phone").value,
+email: document.getElementById("email").value,
+discord: document.getElementById("discord").value,
+time: new Date().toLocaleString()
+};
+
+if(!data.name || !data.parcel){
+alert("Uzupełnij dane");
+return;
+}
+
+await fetch(DISCORD_WEBHOOK_URL,{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body: JSON.stringify({
+content:
+`📦 NOWE ZAMÓWIENIE\n
+Produkt: ${data.product}
+Imię: ${data.name}
+Paczkomat: ${data.parcel}
+Telefon: ${data.phone}
+Email: ${data.email}
+Discord: ${data.discord}
+Czas: ${data.time}`
+})
+});
+
+document.querySelector(".modal-box").innerHTML = `
+<h2>✔ Zamówienie wysłane</h2>
+<p style="margin-top:15px">Sprawdź Discorda – tam dostaniesz status.</p>
+<button onclick="closeCheckout()">Zamknij</button>
+`;
+}
+</script>
+
+<div class="ticker-wrap">
+<div class="ticker">
+<span>cygaretki.lol</span>
+<span>status zamówień tylko na Discordzie</span>
+<span>automatyczne powiadomienia webhook</span>
+<span>cygaretki.lol</span>
+<span>status zamówień tylko na Discordzie</span>
+</div>
+</div>
+
+<header>
+<h1>cygaretki.lol</h1>
+<p>frontend + discord checkout system</p>
+</header>
+
+<section class="grid">
+
+<div class="card">
+<img src="https://e-smoke.org/images/oh868/2000-3000/E-Papierosy-MerryMi-M-Mecha-16-000-Kiwi-Passion-Fruit-Guava_%5B2197%5D_568.jpg">
+<h2>MerryMi M-Mecha</h2>
+<p>16 000 buchów</p>
+<div class="price">55 zł</div>
+<button onclick="openCheckout('MerryMi M-Mecha')">Kup</button>
+</div>
+
+<div class="card">
+<img src="https://e-smoke.org/images/oh868/2000-3000/Merry-Mi-Blade-Jednorazowy-e-papieros-30000-Buchow-o-smaku-Sunset-Lime_%5B2511%5D_568.jpg">
+<h2>MerryMi Blade</h2>
+<p>30 000 buchów</p>
+<div class="price">70 zł</div>
+<button onclick="openCheckout('MerryMi Blade')">Kup</button>
+</div>
+
+<div class="card">
+<img src="https://born2vape.pl/environment/cache/images/productGfx_1850_500_500/ske-crystal-bar-blueberry-raspberries-jednorazowki-vape.webp?overlay=1">
+<h2>Crystal</h2>
+<p>600 buchów</p>
+<div class="price">30 zł</div>
+<button onclick="openCheckout('Crystal')">Kup</button>
+</div>
+
+</section>
+
+<div class="notice">
+Zamówienia są obsługiwane tylko przez Discord webhook
+</div>
+
+<!-- MODAL -->
+<div class="modal" id="modal">
+<div class="modal-box">
+
+<h2>Checkout</h2>
+
+<input id="name" placeholder="Imię i nazwisko">
+<input id="parcel" placeholder="Paczkomat / adres">
+<input id="phone" placeholder="Telefon">
+<input id="email" placeholder="Email">
+<input id="discord" placeholder="Discord nick">
+
+<button onclick="sendOrder()">Wyślij na Discord</button>
+<button class="close" onclick="closeCheckout()">Zamknij</button>
+
+</div>
+</div>
+
+<footer>
+© 2026 cygaretki.lol
+</footer>
+
+</body>
+</html>
